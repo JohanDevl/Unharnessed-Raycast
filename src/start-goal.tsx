@@ -24,7 +24,7 @@ export default function StartGoal() {
   const { handleSubmit, itemProps } = useForm<Values>({
     initialValues: {
       tokenBudget: String(settings.goalTokenBudget),
-      model: settings.defaultModel ?? DEFAULT_MODEL,
+      model: DEFAULT_MODEL,
       thinking: settings.defaultThinking ?? "default",
     },
     validation: {

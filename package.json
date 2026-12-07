@@ -57,6 +57,13 @@
       "subtitle": "Unharnessed",
       "description": "Ask Unharnessed a one-off question in a project folder and read the answer when it is ready.",
       "mode": "view"
+    },
+    {
+      "name": "set-default-model",
+      "title": "Set Default Model",
+      "subtitle": "Unharnessed",
+      "description": "Choose the model runs use when none is picked, from the models of the providers Unharnessed is logged in to.",
+      "mode": "view"
     }
   ],
   "tools": [
@@ -231,14 +238,6 @@
       "default": "2000000"
     },
     {
-      "name": "defaultModel",
-      "type": "textfield",
-      "required": false,
-      "title": "Default Model",
-      "description": "Model the forms select first, as provider/id (see unharnessed model list). Leave empty to use Unharnessed's own default.",
-      "placeholder": "anthropic/claude-opus-5-5"
-    },
-    {
       "name": "defaultThinking",
       "type": "dropdown",
       "required": false,
@@ -246,14 +245,38 @@
       "description": "Passed as --thinking. Default keeps Unharnessed's own setting.",
       "default": "default",
       "data": [
-        { "title": "Unharnessed Default", "value": "default" },
-        { "title": "Off", "value": "off" },
-        { "title": "Minimal", "value": "minimal" },
-        { "title": "Low", "value": "low" },
-        { "title": "Medium", "value": "medium" },
-        { "title": "High", "value": "high" },
-        { "title": "Extra High", "value": "xhigh" },
-        { "title": "Max", "value": "max" }
+        {
+          "title": "Unharnessed Default",
+          "value": "default"
+        },
+        {
+          "title": "Off",
+          "value": "off"
+        },
+        {
+          "title": "Minimal",
+          "value": "minimal"
+        },
+        {
+          "title": "Low",
+          "value": "low"
+        },
+        {
+          "title": "Medium",
+          "value": "medium"
+        },
+        {
+          "title": "High",
+          "value": "high"
+        },
+        {
+          "title": "Extra High",
+          "value": "xhigh"
+        },
+        {
+          "title": "Max",
+          "value": "max"
+        }
       ]
     },
     {
@@ -267,11 +290,26 @@
         "Windows": "windows-terminal"
       },
       "data": [
-        { "title": "Ghostty (macOS)", "value": "ghostty" },
-        { "title": "iTerm2 (macOS)", "value": "iterm" },
-        { "title": "Terminal (macOS)", "value": "terminal" },
-        { "title": "Windows Terminal (Windows)", "value": "windows-terminal" },
-        { "title": "PowerShell (Windows)", "value": "powershell" }
+        {
+          "title": "Ghostty (macOS)",
+          "value": "ghostty"
+        },
+        {
+          "title": "iTerm2 (macOS)",
+          "value": "iterm"
+        },
+        {
+          "title": "Terminal (macOS)",
+          "value": "terminal"
+        },
+        {
+          "title": "Windows Terminal (Windows)",
+          "value": "windows-terminal"
+        },
+        {
+          "title": "PowerShell (Windows)",
+          "value": "powershell"
+        }
       ]
     },
     {

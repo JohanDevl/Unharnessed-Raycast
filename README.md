@@ -23,6 +23,7 @@ Version 1 is implemented and builds, lints and type-checks. It has not yet been 
 | Resume Session | list | macOS, Windows | Saved sessions from `~/.unharnessed/sessions`, opened with `unharnessed -r <id>` in the terminal or in VS Code |
 | Autonomous Run | form | macOS, Windows | Objective plus gate commands (`cargo test`, `npm run lint`) and limits, run with `--autonomous` |
 | Quick Ask | form + detail | macOS, Windows | One-shot `-p` question in a chosen folder (lowest priority) |
+| Set Default Model | list | macOS, Windows | Choose the model runs use when none is picked, from the models of the providers you are logged in to |
 
 ## AI tools
 
@@ -59,6 +60,7 @@ Raycast extension                  Run folder (Raycast support dir)       Detach
 - **Fallback.** If Raycast's runtime is not a standalone Node binary, Unharnessed is started directly with its output redirected to the run folder; the exit code is then unknown.
 - **Your shell environment.** On macOS, runs get your login shell's environment, so `uv`, `git`, `npm` or `cargo` are found as in your terminal.
 - **Runs started elsewhere.** A session that Unharnessed is running outside Raycast (from a terminal, for example) shows under Running Elsewhere. It is found through Unharnessed's session leases, which stay behind after a process exits, so a lease only counts when its process is alive and has the start time the lease recorded. Its objective and tokens come from the session file. The extension did not start it, so it cannot stop it.
+- **Models.** The forms and Set Default Model list only the models `unharnessed model list` reports, that is the models of the providers you are logged in to. The default model is kept in the extension's local storage, since Raycast preferences can only offer fixed lists.
 - **Budget.** Every goal gets a token budget (`--goal-token-budget`), 2,000,000 by default.
 - **Handoff.** Conversations open with `unharnessed -r <session file>` in your terminal, or the project opens in VS Code.
 
@@ -88,7 +90,7 @@ The extension targets macOS and Windows. Raycast for Windows has no menu bar com
 | --- | --- |
 | Path to the `unharnessed` binary | see [Platforms](#platforms) |
 | Project roots the extension may start runs in, separated by commas or semicolons (e.g. `~/Developer, ~/Work`) | `~/Developer` (`%USERPROFILE%\Developer` on Windows) |
-| Default model (as `provider/id`) and reasoning effort; the forms list only the models of providers you are logged in to (`unharnessed model list`) | Unharnessed's own defaults |
+| Default reasoning effort | Unharnessed's own default |
 | Goal token budget | 2,000,000 tokens |
 | Terminal app for handoff | Ghostty on macOS (iTerm2, Terminal), Windows Terminal on Windows (PowerShell) |
 | Sessions folder | `~/.unharnessed/sessions` |

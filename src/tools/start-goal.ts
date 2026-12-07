@@ -1,5 +1,6 @@
 import type { Tool } from "@raycast/api";
 import { goalArgs } from "@/lib/cli";
+import { getDefaultModel } from "@/lib/default-model";
 import { getSettings } from "@/lib/preferences";
 import { resolveProject } from "@/lib/projects";
 import { launchRun } from "@/lib/runs/launch";
@@ -13,7 +14,7 @@ type Input = {
   objective: string;
   /** Token budget for the goal. Only pass it when the user gives one; the preference default applies otherwise. */
   tokenBudget?: number;
-  /** Model id or provider/id. Only pass it when the user names a model. */
+  /** Model id or provider/id. Only pass it when the user names a model; the default model applies otherwise. */
   model?: string;
 };
 
@@ -26,7 +27,7 @@ async function prepare(input: Input): Promise<LaunchSpec> {
     input.tokenBudget && Number.isSafeInteger(input.tokenBudget) && input.tokenBudget >= 1
       ? input.tokenBudget
       : settings.goalTokenBudget;
-  const model = input.model?.trim() || settings.defaultModel;
+  const model = input.model?.trim() || (await getDefaultModel());
   const thinking = settings.defaultThinking;
   return {
     kind: "goal",

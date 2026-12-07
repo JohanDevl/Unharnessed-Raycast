@@ -40,3 +40,10 @@ export async function listModels(): Promise<ModelInfo[]> {
   });
   return parseModelList(output);
 }
+
+/** Models keyed by provider, in list order. */
+export function groupByProvider(models: ModelInfo[]): Map<string, ModelInfo[]> {
+  const groups = new Map<string, ModelInfo[]>();
+  for (const model of models) groups.set(model.provider, [...(groups.get(model.provider) ?? []), model]);
+  return groups;
+}

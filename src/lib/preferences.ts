@@ -13,7 +13,6 @@ export interface Settings {
   binary: string;
   projectRoots: string[];
   goalTokenBudget: number;
-  defaultModel?: string;
   defaultThinking?: ThinkingLevel;
   terminal: TerminalChoice;
   /** The Sessions Folder preference, when set. */
@@ -57,7 +56,6 @@ export function getSettings(): Settings {
     binary: prefs.unharnessedPath?.trim() ? path.resolve(expandPath(prefs.unharnessedPath)) : defaultBinary(),
     projectRoots: roots,
     goalTokenBudget: parsePositiveInteger(prefs.goalTokenBudget) ?? DEFAULT_GOAL_TOKEN_BUDGET,
-    defaultModel: prefs.defaultModel?.trim() || undefined,
     defaultThinking: THINKING_LEVELS.includes(thinking as ThinkingLevel) ? (thinking as ThinkingLevel) : undefined,
     terminal: terminalFor(prefs.terminal),
     sessionsDirOverride: prefs.sessionsDir?.trim() ? path.resolve(expandPath(prefs.sessionsDir)) : undefined,

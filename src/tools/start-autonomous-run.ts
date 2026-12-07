@@ -1,5 +1,6 @@
 import type { Tool } from "@raycast/api";
 import { autonomousArgs } from "@/lib/cli";
+import { getDefaultModel } from "@/lib/default-model";
 import { getSettings } from "@/lib/preferences";
 import { resolveProject } from "@/lib/projects";
 import { launchRun } from "@/lib/runs/launch";
@@ -17,7 +18,7 @@ type Input = {
   maxTurns?: number;
   /** Maximum tokens for the whole run. Only pass it when the user gives one. */
   maxTokens?: number;
-  /** Model id or provider/id. Only pass it when the user names a model. */
+  /** Model id or provider/id. Only pass it when the user names a model; the default model applies otherwise. */
   model?: string;
 };
 
@@ -31,7 +32,7 @@ async function prepare(input: Input): Promise<LaunchSpec> {
   const objective = input.objective.trim();
   const gates = (input.gates ?? []).map((gate) => gate.trim()).filter(Boolean);
   if (gates.length === 0) throw new Error("An autonomous run needs at least one gate command.");
-  const model = input.model?.trim() || settings.defaultModel;
+  const model = input.model?.trim() || (await getDefaultModel());
   const thinking = settings.defaultThinking;
   const limits = { maxTurns: positive(input.maxTurns), maxTokens: positive(input.maxTokens) };
   return {

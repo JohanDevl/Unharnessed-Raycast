@@ -1,6 +1,7 @@
 import { Action, ActionPanel, Form, Icon, useNavigation } from "@raycast/api";
 import { FormValidation, showFailureToast, useForm } from "@raycast/utils";
 import { askArgs, modelAndThinking } from "@/lib/cli";
+import { getDefaultModel } from "@/lib/default-model";
 import { ProjectDropdown } from "@/lib/components/ProjectDropdown";
 import { RunDetail } from "@/lib/components/RunDetail";
 import { getSettings } from "@/lib/preferences";
@@ -28,7 +29,7 @@ export default function QuickAsk() {
       try {
         const cwd = await assertAllowedFolder(values.project);
         const question = values.question.trim();
-        const choice = modelAndThinking(settings);
+        const choice = modelAndThinking(settings, await getDefaultModel());
         const run = await confirmAndLaunch({
           kind: "ask",
           cwd,

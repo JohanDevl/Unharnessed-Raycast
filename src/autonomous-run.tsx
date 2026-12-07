@@ -31,7 +31,7 @@ export default function AutonomousRun() {
   const settings = getSettings();
 
   const { handleSubmit, itemProps } = useForm<Values>({
-    initialValues: { model: settings.defaultModel ?? DEFAULT_MODEL, thinking: settings.defaultThinking ?? "default" },
+    initialValues: { model: DEFAULT_MODEL, thinking: settings.defaultThinking ?? "default" },
     validation: {
       project: FormValidation.Required,
       objective: (value) => {

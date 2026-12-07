@@ -1,21 +1,17 @@
 import { Form, Icon } from "@raycast/api";
-import { useCachedPromise } from "@raycast/utils";
-import { listModels } from "@/lib/models";
-import type { ModelInfo } from "@/lib/models";
+import { useCachedPromise, usePromise } from "@raycast/utils";
+import { useEffect, useRef } from "react";
 import { DEFAULT_MODEL } from "@/lib/cli";
-import { getSettings } from "@/lib/preferences";
+import { getDefaultModel } from "@/lib/default-model";
+import { groupByProvider, listModels } from "@/lib/models";
 
 type Props = Omit<Form.Dropdown.Props, "children" | "title">;
 
-function byProvider(models: ModelInfo[]): Map<string, ModelInfo[]> {
-  const groups = new Map<string, ModelInfo[]>();
-  for (const model of models) groups.set(model.provider, [...(groups.get(model.provider) ?? []), model]);
-  return groups;
-}
-
-/** The models Unharnessed can use now, grouped by provider, plus its own default. */
+/**
+ * The models Unharnessed can use now, grouped by provider, plus its own default.
+ * Selects the default model (Set Default Model) once it is read, unless the field was changed.
+ */
 export function ModelDropdown(props: Props) {
-  const { defaultModel } = getSettings();
   const {
     data: models = [],
     isLoading,
@@ -24,28 +20,39 @@ export function ModelDropdown(props: Props) {
     // The field's info text reports the failure: no toast over the form.
     onError: () => undefined,
   });
-  // The Default Model preference stays selectable even when the list doesn't name it as provider/id.
-  const preferenceListed = !defaultModel || models.some((model) => model.value === defaultModel);
+  const { data: defaultModel, isLoading: defaultLoading } = usePromise(getDefaultModel, []);
+  const { value, onChange } = props;
+  const applied = useRef(false);
 
-  let info = "Models of the providers Unharnessed is logged in to (unharnessed model list).";
+  useEffect(() => {
+    if (applied.current || defaultLoading) return;
+    applied.current = true;
+    if (defaultModel && value === DEFAULT_MODEL) onChange?.(defaultModel);
+  }, [defaultLoading, defaultModel, value, onChange]);
+
+  // A default whose provider is no longer logged in stays selectable.
+  const defaultListed = !defaultModel || models.some((model) => model.value === defaultModel);
+
+  let info = "Models of the providers Unharnessed is logged in to. Set Default Model chooses which comes first.";
   if (error) info = `Could not list models: ${error.message}`;
   else if (!isLoading && models.length === 0) info = "No models: run unharnessed and use /login to add a provider.";
 
   return (
-    <Form.Dropdown {...props} title="Model" isLoading={isLoading} info={info} filtering>
+    <Form.Dropdown {...props} title="Model" isLoading={isLoading || defaultLoading} info={info} filtering>
       <Form.Dropdown.Item value={DEFAULT_MODEL} title="Unharnessed Default" icon={Icon.Stars} />
-      {!preferenceListed && defaultModel && (
-        <Form.Dropdown.Section title="Preference">
-          <Form.Dropdown.Item value={defaultModel} title={defaultModel} icon={Icon.Gear} />
+      {!defaultListed && defaultModel && (
+        <Form.Dropdown.Section title="Default Model">
+          <Form.Dropdown.Item value={defaultModel} title={defaultModel} icon={Icon.Warning} />
         </Form.Dropdown.Section>
       )}
-      {[...byProvider(models)].map(([provider, entries]) => (
+      {[...groupByProvider(models)].map(([provider, entries]) => (
         <Form.Dropdown.Section key={provider} title={provider}>
           {entries.map((model) => (
             <Form.Dropdown.Item
               key={model.value}
               value={model.value}
               title={model.id}
+              icon={model.value === defaultModel ? Icon.Checkmark : undefined}
               keywords={[provider, model.value]}
             />
           ))}
