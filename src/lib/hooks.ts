@@ -5,6 +5,7 @@ import { listRuns, readRun } from "@/lib/runs/store";
 import { listRunningSessions } from "@/lib/sessions";
 
 const POLL_MS = 2000;
+const IDLE_POLL_MS = 5000;
 const SESSIONS_POLL_MS = 5000;
 
 /** Re-runs `revalidate` every `intervalMs` while `active` is true. */
@@ -16,9 +17,11 @@ function usePolling(active: boolean, revalidate: () => void, intervalMs = POLL_M
   }, [active, revalidate, intervalMs]);
 }
 
+/** Polled fast while a run is active, and slower otherwise, so a run started elsewhere in Raycast shows up. */
 export function useRuns() {
   const result = usePromise(listRuns, []);
-  usePolling(Boolean(result.data?.some((run) => run.isActive)), result.revalidate);
+  const active = Boolean(result.data?.some((run) => run.isActive));
+  usePolling(true, result.revalidate, active ? POLL_MS : IDLE_POLL_MS);
   return result;
 }
 
