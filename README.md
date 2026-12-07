@@ -19,7 +19,7 @@ Version 1 is implemented and builds, lints and type-checks. It has not yet been 
 | --- | --- | --- | --- |
 | Start Goal | form | macOS, Windows | Pick a project folder and an objective, then spawn a detached `unharnessed -p --goal "…" --mode json` run |
 | Unharnessed Runs | list | macOS, Windows | Running and finished runs from every project, plus sessions running outside Raycast; filter by status or project; kill, open log, resume |
-| Runs in Menu Bar | menu bar | macOS only | The same runs at a glance, with notifications on complete, blocked or budget limited |
+| Runs in Menu Bar | menu bar | macOS only | The same runs at a glance: a blue dot and the project and duration while a run works, an orange dot for a run that stopped short; notifications when a run ends |
 | Resume Session | list | macOS, Windows | Saved sessions from `~/.unharnessed/sessions`, opened with `unharnessed -r <id>` in the terminal or in VS Code |
 | Autonomous Run | form | macOS, Windows | Objective plus gate commands (`cargo test`, `npm run lint`) and limits, run with `--autonomous` |
 | Quick Ask | form + detail | macOS, Windows | One-shot `-p` question in a chosen folder (lowest priority) |
@@ -63,6 +63,7 @@ Raycast extension                  Run folder (Raycast support dir)       Detach
 - **Models.** The forms and Set Default Model list only the models `unharnessed model list` reports, that is the models of the providers you are logged in to. The default model is kept in the extension's local storage, since Raycast preferences can only offer fixed lists. Display names and prices come from the model catalog Unharnessed caches in `~/.unharnessed/models`; a model missing from it shows its id.
 - **Budget.** Every goal gets a token budget (`--goal-token-budget`), 2,000,000 by default.
 - **Handoff.** Conversations open with `unharnessed --model <model> -r <session file>` in your terminal, with the model the session last answered with (without `--model`, Unharnessed would resume on its default model), or the project opens in VS Code.
+- **Menu bar.** It refreshes every 30 seconds. A run that ended blocked, out of budget, in error, failed or lost in the last 24 hours keeps the orange dot until you open it or the Unharnessed Runs list; what you have opened is kept in the extension's local storage. Runs that already ended when the menu bar first loads are taken as seen.
 - **Stopping a run** sends SIGTERM to the run's process group and to the groups of the processes still running under it, since the agent starts background jobs in groups of their own.
 
 ## Platforms

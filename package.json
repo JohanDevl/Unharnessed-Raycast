@@ -35,7 +35,7 @@
       "subtitle": "Unharnessed",
       "description": "Show Unharnessed runs in the macOS menu bar and notify when a run completes, blocks or runs out of budget. macOS only.",
       "mode": "menu-bar",
-      "interval": "1m"
+      "interval": "30s"
     },
     {
       "name": "resume-session",

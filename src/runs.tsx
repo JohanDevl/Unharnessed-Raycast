@@ -1,7 +1,8 @@
 import { Action, ActionPanel, Color, Icon, Keyboard, List, showInFinder } from "@raycast/api";
 import { showFailureToast } from "@raycast/utils";
 import path from "path";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { isAttentionStatus, markSeen, wantsAttention } from "@/lib/attention";
 import { RunActions } from "@/lib/components/RunActions";
 import { RunDetail } from "@/lib/components/RunDetail";
 import {
@@ -30,12 +31,10 @@ type Filter = StatusFilter | `project:${string}`;
 
 const PROJECT_PREFIX = "project:";
 
-const ATTENTION = ["blocked", "budget_limited", "error", "failed", "lost"];
-
 function matchesStatus(run: RunView, filter: StatusFilter): boolean {
   if (filter === "active") return run.isActive;
-  if (filter === "attention") return ATTENTION.includes(run.status);
-  if (filter === "done") return !run.isActive && !ATTENTION.includes(run.status);
+  if (filter === "attention") return isAttentionStatus(run.status);
+  if (filter === "done") return !run.isActive && !isAttentionStatus(run.status);
   return true;
 }
 
@@ -63,6 +62,11 @@ export default function Runs() {
   const { data: runs = [], isLoading, revalidate } = useRuns();
   const { data: sessions = [], isLoading: sessionsLoading, revalidate: revalidateSessions } = useRunningSessions();
   const [filter, setFilter] = useState<Filter>("all");
+
+  // Opening the list shows every run that ended badly, so the menu bar stops flagging them.
+  useEffect(() => {
+    markSeen(runs.filter((run) => wantsAttention(run)).map((run) => run.meta.id)).catch(() => undefined);
+  }, [runs]);
 
   // A session a Raycast run started is already listed as that run.
   const runSessions = new Set(runs.map((run) => run.state?.sessionId).filter(Boolean));

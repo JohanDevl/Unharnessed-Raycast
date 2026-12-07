@@ -1,6 +1,16 @@
-import { Color, Icon, LaunchType, LocalStorage, MenuBarExtra, launchCommand } from "@raycast/api";
+import { Color, Icon, type Image, LaunchType, LocalStorage, MenuBarExtra, launchCommand } from "@raycast/api";
 import { usePromise } from "@raycast/utils";
-import { STATUS_LABEL, formatTokens, oneLine, projectName, runTokens, statusIcon } from "@/lib/format";
+import { runsNeedingAttention } from "@/lib/attention";
+import {
+  STATUS_LABEL,
+  formatShortDuration,
+  formatTokens,
+  oneLine,
+  projectName,
+  runDuration,
+  runTokens,
+  statusIcon,
+} from "@/lib/format";
 import { notify, openInVSCode } from "@/lib/handoff";
 import { isWindows } from "@/lib/platform";
 import { listRuns } from "@/lib/runs/store";
@@ -29,10 +39,39 @@ async function notifyFinished(runs: RunView[]): Promise<void> {
   await LocalStorage.setItem(NOTIFIED_KEY, JSON.stringify(finished));
 }
 
-async function load(): Promise<RunView[]> {
+interface MenuData {
+  runs: RunView[];
+  attention: RunView[];
+}
+
+async function load(): Promise<MenuData> {
   const runs = await listRuns();
   await notifyFinished(runs);
-  return runs;
+  return { runs, attention: await runsNeedingAttention(runs) };
+}
+
+const IDLE_ICON: Image.ImageLike = { source: "menubar-icon.png", tintColor: Color.PrimaryText };
+const RUNNING_ICON: Image.ImageLike = {
+  source: { light: "menubar-running-light.png", dark: "menubar-running-dark.png" },
+};
+const ATTENTION_ICON: Image.ImageLike = {
+  source: { light: "menubar-attention-light.png", dark: "menubar-attention-dark.png" },
+};
+
+/** What runs now wins the title; a run waiting for the user wins the dot. */
+function summary(active: RunView[], attention: RunView[]) {
+  const icon = attention.length ? ATTENTION_ICON : active.length ? RUNNING_ICON : IDLE_ICON;
+  let title: string | undefined;
+  if (active.length === 1) title = `${projectName(active[0])} · ${formatShortDuration(runDuration(active[0]))}`;
+  else if (active.length > 1) title = `${active.length} running`;
+  else if (attention.length === 1) title = `1 ${STATUS_LABEL[attention[0].status].toLowerCase()}`;
+  else if (attention.length > 1) title = `${attention.length} need attention`;
+
+  const parts: string[] = [];
+  if (active.length) parts.push(`${active.length} run${active.length > 1 ? "s" : ""} in progress`);
+  if (attention.length) parts.push(`${attention.length} waiting for you`);
+  const tooltip = parts.length ? `Unharnessed: ${parts.join(", ")}` : "Unharnessed";
+  return { icon, title, tooltip };
 }
 
 function openRuns() {
@@ -41,12 +80,15 @@ function openRuns() {
 
 export default function RunsMenuBar() {
   // Raycast for Windows has no menu bar: render nothing there.
-  const { data: runs = [], isLoading } = usePromise(load, [], { execute: !isWindows });
+  const { data, isLoading } = usePromise(load, [], { execute: !isWindows });
   if (isWindows) return null;
 
+  const runs = data?.runs ?? [];
+  const attention = data?.attention ?? [];
+  const flagged = new Set(attention.map((run) => run.meta.id));
   const active = runs.filter((run) => run.isActive);
-  const recent = runs.filter((run) => !run.isActive).slice(0, RECENT_LIMIT);
-  const title = active.length ? String(active.length) : undefined;
+  const recent = runs.filter((run) => !run.isActive && !flagged.has(run.meta.id)).slice(0, RECENT_LIMIT);
+  const { icon, title, tooltip } = summary(active, attention);
 
   const item = (run: RunView) => (
     <MenuBarExtra.Item
@@ -66,12 +108,10 @@ export default function RunsMenuBar() {
   );
 
   return (
-    <MenuBarExtra
-      icon={{ source: "menubar-icon.png", tintColor: Color.PrimaryText }}
-      title={title}
-      tooltip={active.length ? `${active.length} Unharnessed run(s) in progress` : "Unharnessed"}
-      isLoading={isLoading}
-    >
+    <MenuBarExtra icon={icon} title={title} tooltip={tooltip} isLoading={isLoading}>
+      {attention.length > 0 && (
+        <MenuBarExtra.Section title="Needs Attention">{attention.map(item)}</MenuBarExtra.Section>
+      )}
       <MenuBarExtra.Section title={active.length ? "Running" : "Nothing running"}>
         {active.map(item)}
       </MenuBarExtra.Section>

@@ -78,6 +78,15 @@ export function formatDuration(ms: number): string {
   return `${hours}h ${minutes % 60}m`;
 }
 
+/** A coarser duration for tight spaces such as the menu bar: "45s", "12m", "1h 5m". */
+export function formatShortDuration(ms: number): string {
+  const seconds = Math.max(0, Math.round(ms / 1000));
+  if (seconds < 60) return `${seconds}s`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m`;
+  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+}
+
 export function runDuration(run: RunView, now = Date.now()): number {
   return (run.endedAt?.getTime() ?? now) - run.startedAt.getTime();
 }

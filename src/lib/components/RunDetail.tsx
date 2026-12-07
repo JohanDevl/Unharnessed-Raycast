@@ -1,5 +1,7 @@
 import { Detail } from "@raycast/api";
 import { usePromise } from "@raycast/utils";
+import { useEffect } from "react";
+import { isAttentionStatus, markSeen } from "@/lib/attention";
 import { RunActions } from "@/lib/components/RunActions";
 import {
   KIND_LABEL,
@@ -44,6 +46,10 @@ export function RunDetailView({ run, onChange }: { run: RunView; onChange: () =>
   const { data: catalog } = usePromise(readModelCatalog, []);
   const model = run.state?.model ?? run.meta.model;
   const budget = goal?.tokenBudget ?? run.meta.tokenBudget;
+  const seen = !run.isActive && isAttentionStatus(run.status);
+  useEffect(() => {
+    if (seen) markSeen([run.meta.id]).catch(() => undefined);
+  }, [seen, run.meta.id]);
   return (
     <Detail
       markdown={markdown(run)}
