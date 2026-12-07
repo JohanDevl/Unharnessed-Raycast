@@ -1,4 +1,4 @@
-import { Icon, LaunchType, LocalStorage, MenuBarExtra, launchCommand } from "@raycast/api";
+import { Color, Icon, LaunchType, LocalStorage, MenuBarExtra, launchCommand } from "@raycast/api";
 import { usePromise } from "@raycast/utils";
 import { STATUS_LABEL, formatTokens, oneLine, projectName, runTokens, statusIcon } from "@/lib/format";
 import { notify, openInVSCode } from "@/lib/handoff";
@@ -67,7 +67,7 @@ export default function RunsMenuBar() {
 
   return (
     <MenuBarExtra
-      icon={{ source: "extension-icon.png" }}
+      icon={{ source: "menubar-icon.png", tintColor: Color.PrimaryText }}
       title={title}
       tooltip={active.length ? `${active.length} Unharnessed run(s) in progress` : "Unharnessed"}
       isLoading={isLoading}
