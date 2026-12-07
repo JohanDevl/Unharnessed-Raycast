@@ -3,6 +3,7 @@ import { execFile, spawn } from "child_process";
 import fs from "fs";
 import { isMac, isWindows } from "@/lib/platform";
 import { getSettings } from "@/lib/preferences";
+import { sessionModel } from "@/lib/sessions";
 import { getSpawnEnv } from "@/lib/shell-env";
 
 function execFileAsync(file: string, args: string[]): Promise<void> {
@@ -30,16 +31,19 @@ function osascript(lines: string[], args: string[]): Promise<void> {
 
 /**
  * Opens `unharnessed -r <session file>` in the chosen terminal, in the session's folder.
- * The full session path avoids the "session belongs to another project" check.
+ * The full session path avoids the "session belongs to another project" check, and the
+ * session's own model is passed on: without `--model`, Unharnessed resumes on its default model.
  */
 export async function resumeInTerminal(sessionFile: string, cwd: string): Promise<void> {
   const { binary, terminal } = getSettings();
   if (!fs.existsSync(sessionFile)) throw new Error(`Session file not found: ${sessionFile}`);
   const folder = cwd && fs.existsSync(cwd) ? cwd : undefined;
+  const model = await sessionModel(sessionFile);
+  const resumeArgs = [...(model ? ["--model", model] : []), "-r", sessionFile];
 
   if (isWindows) {
     if (terminal === "powershell") {
-      const command = `${folder ? `Set-Location -LiteralPath ${psQuote(folder)}; ` : ""}& ${psQuote(binary)} -r ${psQuote(sessionFile)}`;
+      const command = `${folder ? `Set-Location -LiteralPath ${psQuote(folder)}; ` : ""}& ${[binary, ...resumeArgs].map(psQuote).join(" ")}`;
       const child = spawn("powershell.exe", ["-NoExit", "-Command", command], {
         cwd: folder,
         detached: true,
@@ -51,7 +55,7 @@ export async function resumeInTerminal(sessionFile: string, cwd: string): Promis
     }
     // Windows Terminal reads ";" as a command separator: escape it in values.
     const escape = (value: string) => value.replace(/;/g, "\\;");
-    const args = [...(folder ? ["-d", escape(folder)] : []), escape(binary), "-r", escape(sessionFile)];
+    const args = [...(folder ? ["-d", escape(folder)] : []), ...[binary, ...resumeArgs].map(escape)];
     const child = spawn("wt.exe", args, { detached: true, stdio: "ignore" });
     child.on("error", () => undefined);
     child.unref();
@@ -60,7 +64,7 @@ export async function resumeInTerminal(sessionFile: string, cwd: string): Promis
 
   if (!isMac) throw new Error("Resuming in a terminal is supported on macOS and Windows.");
   const env = await getSpawnEnv();
-  const command = `${folder ? `cd ${shellQuote(folder)} && ` : ""}${shellQuote(binary)} -r ${shellQuote(sessionFile)}`;
+  const command = `${folder ? `cd ${shellQuote(folder)} && ` : ""}${[binary, ...resumeArgs].map(shellQuote).join(" ")}`;
 
   if (terminal === "iterm") {
     await osascript(
@@ -87,8 +91,7 @@ export async function resumeInTerminal(sessionFile: string, cwd: string): Promis
     ...(folder ? [`--working-directory=${folder}`] : []),
     "-e",
     binary,
-    "-r",
-    sessionFile,
+    ...resumeArgs,
   ];
   await new Promise<void>((resolve, reject) => {
     execFile("open", args, { env }, (error) => (error ? reject(error) : resolve()));

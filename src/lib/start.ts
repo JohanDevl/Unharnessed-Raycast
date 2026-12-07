@@ -40,7 +40,7 @@ export async function confirmAndLaunch(spec: LaunchSpec): Promise<RunView | unde
     .map((line) => `${line.name}: ${line.value}`)
     .join("\n");
   const confirmed = await confirmAlert({
-    title: `Start ${KIND_LABEL[spec.kind].toLowerCase()} run?`,
+    title: spec.kind === "ask" ? "Ask Unharnessed?" : `Start ${KIND_LABEL[spec.kind].toLowerCase()} run?`,
     message: `${message}\n\nUnharnessed runs commands in this folder without asking.`,
     primaryAction: { title: "Start", style: Alert.ActionStyle.Default },
   });

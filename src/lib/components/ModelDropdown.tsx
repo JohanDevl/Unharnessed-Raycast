@@ -42,7 +42,7 @@ export function ModelDropdown(props: Props) {
       <Form.Dropdown.Item value={DEFAULT_MODEL} title="Unharnessed Default" icon={Icon.Stars} />
       {!defaultListed && defaultModel && (
         <Form.Dropdown.Section title="Default Model">
-          <Form.Dropdown.Item value={defaultModel} title={defaultModel} icon={Icon.Warning} />
+          <Form.Dropdown.Item value={defaultModel} title={defaultModel} icon={isLoading ? undefined : Icon.Warning} />
         </Form.Dropdown.Section>
       )}
       {[...groupByProvider(models)].map(([provider, entries]) => (

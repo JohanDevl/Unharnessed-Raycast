@@ -4,7 +4,7 @@ import { randomBytes } from "crypto";
 import fs from "fs";
 import path from "path";
 import { readJson, readTail, writeJsonAtomic } from "@/lib/fs-utils";
-import { isSameProcess } from "@/lib/process";
+import { descendantGroups, isSameProcess } from "@/lib/process";
 import { isWindows } from "@/lib/platform";
 import { ACTIVE_STATUSES, deriveStatus, displayGoal, heartbeatIsFresh } from "@/lib/runs/status";
 import { loadSupervisorModule } from "@/lib/runs/supervisor";
@@ -154,8 +154,18 @@ export async function killRun(run: RunView): Promise<void> {
     if (isWindows) {
       await execFileAsync("taskkill", ["/PID", String(identity.pid), "/T", "/F"]);
     } else {
+      // Read the tree before signalling: once the agent dies, its background jobs are reparented.
+      const jobGroups = await descendantGroups(identity.pid);
       // Detached runs lead their own process group: signal the whole group.
       process.kill(-identity.pid, "SIGTERM");
+      for (const group of jobGroups) {
+        if (group <= 1 || group === identity.pid) continue;
+        try {
+          process.kill(-group, "SIGTERM");
+        } catch {
+          // Already gone.
+        }
+      }
     }
   } catch (error) {
     await fs.promises.rm(marker, { force: true });

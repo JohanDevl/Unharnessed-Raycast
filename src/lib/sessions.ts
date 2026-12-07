@@ -87,7 +87,7 @@ function lastGoal(entries: SessionEntry[]): GoalState | null {
 interface LeaseOwner {
   pid?: number;
   sessionPath?: string;
-  /** POSIX: `ps:` followed by the start time `ps -o lstart=` prints. */
+  /** POSIX: `ps:` followed by the start time `ps -o lstart=` prints in UTC. */
   processStartId?: string;
 }
 
@@ -99,7 +99,7 @@ async function leaseIsLive(owner: LeaseOwner): Promise<boolean> {
   if (typeof owner.pid !== "number") return false;
   const startedAt = owner.processStartId?.startsWith("ps:") ? owner.processStartId.slice(3) : undefined;
   if (!startedAt || isWindows) return isProcessAlive(owner.pid);
-  return isSameProcess({ pid: owner.pid, startedAt });
+  return isSameProcess({ pid: owner.pid, startedAt, utc: true });
 }
 
 /** Session files held by a live Unharnessed process, from the session leases. */
@@ -213,6 +213,40 @@ export async function listSessions(query: SessionQuery = {}): Promise<SessionInf
 function matchesProject(cwd: string, wanted: string): boolean {
   const lower = cwd.toLowerCase();
   return path.basename(lower) === wanted || lower === wanted || lower.includes(wanted);
+}
+
+/**
+ * The model a session last answered with, as `provider/id`: its last assistant message that did not
+ * fail, else its last `model_change`. Resuming without `--model` would switch to Unharnessed's default.
+ */
+export async function sessionModel(file: string): Promise<string | undefined> {
+  try {
+    const stat = await fs.promises.stat(file);
+    const head = await readHead(file, HEAD_BYTES);
+    const tail = stat.size > HEAD_BYTES ? await readTail(file, TAIL_BYTES) : "";
+    let changed: string | undefined;
+    let answered: string | undefined;
+    for (const entry of [...parseLines(head, true), ...parseLines(tail, false)]) {
+      const line = entry as SessionEntry & { provider?: unknown; modelId?: unknown };
+      if (line.type === "model_change" && typeof line.provider === "string" && typeof line.modelId === "string") {
+        changed = `${line.provider}/${line.modelId}`;
+      }
+      const message = line.message as
+        { role?: string; provider?: unknown; model?: unknown; stopReason?: unknown } | undefined;
+      if (
+        line.type === "message" &&
+        message?.role === "assistant" &&
+        message.stopReason !== "error" &&
+        typeof message.provider === "string" &&
+        typeof message.model === "string"
+      ) {
+        answered = `${message.provider}/${message.model}`;
+      }
+    }
+    return answered ?? changed;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Where Unharnessed saves sessions: the preference, else `<agent dir>/sessions`. */
