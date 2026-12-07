@@ -1,7 +1,7 @@
 import { Action, ActionPanel, Color, Icon, Keyboard, List, showToast, Toast } from "@raycast/api";
 import { showFailureToast, useCachedPromise, usePromise } from "@raycast/utils";
 import { getDefaultModel, setDefaultModel } from "@/lib/default-model";
-import { groupByProvider, listModels } from "@/lib/models";
+import { formatModelCost, groupByProvider, listModels } from "@/lib/models";
 
 export default function SetDefaultModel() {
   const { data: models = [], isLoading, error, revalidate } = useCachedPromise(listModels, []);
@@ -65,14 +65,18 @@ export default function SetDefaultModel() {
           {entries.map((model) => (
             <List.Item
               key={model.value}
-              title={model.id}
-              keywords={[provider, model.value]}
+              title={model.name}
+              subtitle={model.name === model.id ? undefined : model.id}
+              keywords={[provider, model.id, model.value]}
               accessories={[
                 ...selected(model.value),
+                ...(model.cost
+                  ? [{ text: formatModelCost(model.cost), tooltip: "US dollars per million tokens: input / output" }]
+                  : []),
                 ...(model.context ? [{ text: model.context, tooltip: "Context window" }] : []),
                 ...(model.thinking ? [{ icon: Icon.LightBulb, tooltip: "Supports reasoning" }] : []),
               ]}
-              actions={actions(model.value, model.value)}
+              actions={actions(model.value, model.name)}
             />
           ))}
         </List.Section>

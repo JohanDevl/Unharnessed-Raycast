@@ -51,9 +51,9 @@ export function ModelDropdown(props: Props) {
             <Form.Dropdown.Item
               key={model.value}
               value={model.value}
-              title={model.id}
+              title={model.name}
               icon={model.value === defaultModel ? Icon.Checkmark : undefined}
-              keywords={[provider, model.value]}
+              keywords={[provider, model.id, model.value]}
             />
           ))}
         </Form.Dropdown.Section>

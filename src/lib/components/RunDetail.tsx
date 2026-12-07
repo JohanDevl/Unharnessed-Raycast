@@ -1,4 +1,5 @@
 import { Detail } from "@raycast/api";
+import { usePromise } from "@raycast/utils";
 import { RunActions } from "@/lib/components/RunActions";
 import {
   KIND_LABEL,
@@ -12,6 +13,7 @@ import {
   statusColor,
 } from "@/lib/format";
 import { useRun } from "@/lib/hooks";
+import { modelName, readModelCatalog } from "@/lib/models";
 import { displayPath } from "@/lib/platform";
 import type { RunView } from "@/lib/runs/types";
 
@@ -39,6 +41,8 @@ function markdown(run: RunView): string {
 export function RunDetailView({ run, onChange }: { run: RunView; onChange: () => void }) {
   const goal = run.goal;
   const tokens = runTokens(run);
+  const { data: catalog } = usePromise(readModelCatalog, []);
+  const model = run.state?.model ?? run.meta.model;
   const budget = goal?.tokenBudget ?? run.meta.tokenBudget;
   return (
     <Detail
@@ -58,9 +62,7 @@ export function RunDetailView({ run, onChange }: { run: RunView; onChange: () =>
             text={budget ? `${formatTokens(tokens)} / ${formatTokens(budget)}` : formatTokens(tokens)}
           />
           <Detail.Metadata.Label title="Cost" text={formatCost(run.state?.usage.cost)} />
-          {(run.state?.model ?? run.meta.model) && (
-            <Detail.Metadata.Label title="Model" text={run.state?.model ?? run.meta.model} />
-          )}
+          {model && <Detail.Metadata.Label title="Model" text={catalog ? modelName(model, catalog) : model} />}
           {goal?.status && <Detail.Metadata.Label title="Goal State" text={goal.status} />}
           {goal?.continuationsUsed !== undefined && (
             <Detail.Metadata.Label title="Continuations" text={String(goal.continuationsUsed)} />
