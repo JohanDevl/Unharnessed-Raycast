@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
-import { samePathKey } from "@/lib/platform";
+import { isWindows, samePathKey } from "@/lib/platform";
+import { isSameProcess } from "@/lib/process";
 import { resolveAgentDir } from "@/lib/shell-env";
 import { getSettings } from "@/lib/preferences";
 import { isProcessAlive, readHead, readJson, readTail } from "@/lib/fs-utils";
@@ -83,27 +84,47 @@ function lastGoal(entries: SessionEntry[]): GoalState | null {
   return null;
 }
 
+interface LeaseOwner {
+  pid?: number;
+  sessionPath?: string;
+  /** POSIX: `ps:` followed by the start time `ps -o lstart=` prints. */
+  processStartId?: string;
+}
+
+/**
+ * Unharnessed leaves its leases behind when it exits, so a live pid alone may be a reused one:
+ * when the lease records the owner's start time, the process must still match it.
+ */
+async function leaseIsLive(owner: LeaseOwner): Promise<boolean> {
+  if (typeof owner.pid !== "number") return false;
+  const startedAt = owner.processStartId?.startsWith("ps:") ? owner.processStartId.slice(3) : undefined;
+  if (!startedAt || isWindows) return isProcessAlive(owner.pid);
+  return isSameProcess({ pid: owner.pid, startedAt });
+}
+
 /** Session files held by a live Unharnessed process, from the session leases. */
-async function runningSessionFiles(): Promise<Set<string>> {
+async function liveLeasePaths(): Promise<string[]> {
   const leases = path.join(await resolveAgentDir(), "session-leases");
-  const running = new Set<string>();
   let entries: string[] = [];
   try {
     entries = await fs.promises.readdir(leases);
   } catch {
-    return running;
+    return [];
   }
-  await Promise.all(
+  const paths = await Promise.all(
     entries
       .filter((name) => name.endsWith(".lock"))
       .map(async (name) => {
-        const owner = await readJson<{ pid?: number; sessionPath?: string }>(path.join(leases, name, "owner.json"));
-        if (owner?.sessionPath && isProcessAlive(owner.pid)) {
-          running.add(samePathKey(owner.sessionPath.replace(/^\\\\\?\\/, "")));
-        }
+        const owner = await readJson<LeaseOwner>(path.join(leases, name, "owner.json"));
+        if (!owner?.sessionPath || !(await leaseIsLive(owner))) return null;
+        return owner.sessionPath.replace(/^\\\\\?\\/, "");
       }),
   );
-  return running;
+  return paths.filter((file): file is string => Boolean(file));
+}
+
+async function runningSessionFiles(): Promise<Set<string>> {
+  return new Set((await liveLeasePaths()).map(samePathKey));
 }
 
 async function readSession(file: string, running: Set<string>): Promise<SessionInfo | null> {
@@ -133,6 +154,16 @@ async function readSession(file: string, running: Set<string>): Promise<SessionI
   } catch {
     return null;
   }
+}
+
+/** Sessions a live Unharnessed process holds right now, whoever started it. Newest first. */
+export async function listRunningSessions(): Promise<SessionInfo[]> {
+  const files = [...new Set(await liveLeasePaths())];
+  const running = new Set(files.map(samePathKey));
+  const sessions = await Promise.all(files.map((file) => readSession(file, running)));
+  return sessions
+    .filter((session): session is SessionInfo => Boolean(session))
+    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
 }
 
 export interface SessionQuery {

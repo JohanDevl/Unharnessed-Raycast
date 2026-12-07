@@ -2,16 +2,18 @@ import { usePromise } from "@raycast/utils";
 import { useEffect } from "react";
 import { listProjects } from "@/lib/projects";
 import { listRuns, readRun } from "@/lib/runs/store";
+import { listRunningSessions } from "@/lib/sessions";
 
 const POLL_MS = 2000;
+const SESSIONS_POLL_MS = 5000;
 
-/** Re-runs `revalidate` every two seconds while `active` is true. */
-function usePolling(active: boolean, revalidate: () => void) {
+/** Re-runs `revalidate` every `intervalMs` while `active` is true. */
+function usePolling(active: boolean, revalidate: () => void, intervalMs = POLL_MS) {
   useEffect(() => {
     if (!active) return;
-    const timer = setInterval(revalidate, POLL_MS);
+    const timer = setInterval(revalidate, intervalMs);
     return () => clearInterval(timer);
-  }, [active, revalidate]);
+  }, [active, revalidate, intervalMs]);
 }
 
 export function useRuns() {
@@ -28,4 +30,11 @@ export function useRun(runId: string) {
 
 export function useProjects() {
   return usePromise(listProjects, []);
+}
+
+/** Sessions held by a live Unharnessed process. Polled while shown, since one may start anywhere. */
+export function useRunningSessions() {
+  const result = usePromise(listRunningSessions, []);
+  usePolling(true, result.revalidate, SESSIONS_POLL_MS);
+  return result;
 }

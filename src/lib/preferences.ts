@@ -43,11 +43,15 @@ function terminalFor(value: string | undefined): TerminalChoice {
 
 export function getSettings(): Settings {
   const prefs = getPreferenceValues<Preferences>();
-  const roots = (prefs.projectRoots ?? "")
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean)
-    .map((entry) => path.resolve(expandPath(entry)));
+  const roots = [
+    ...new Set(
+      (prefs.projectRoots ?? "")
+        .split(/[,;]/)
+        .map((entry) => entry.trim())
+        .filter(Boolean)
+        .map((entry) => path.resolve(expandPath(entry))),
+    ),
+  ];
   const thinking = prefs.defaultThinking;
   return {
     binary: prefs.unharnessedPath?.trim() ? path.resolve(expandPath(prefs.unharnessedPath)) : defaultBinary(),

@@ -216,7 +216,7 @@
       "type": "textfield",
       "required": true,
       "title": "Project Roots",
-      "description": "Folders the extension may start runs in, separated by commas. A run can only start inside one of them.",
+      "description": "Folders the extension may start runs in, separated by commas or semicolons, e.g. ~/Developer, ~/Work. Their subfolders are your projects, and a run can only start inside one of them.",
       "default": {
         "macOS": "~/Developer",
         "Windows": "%USERPROFILE%\\Developer"

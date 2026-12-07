@@ -18,7 +18,7 @@ Version 1 is implemented and builds, lints and type-checks. It has not yet been 
 | Command | Raycast mode | Platforms | What it does |
 | --- | --- | --- | --- |
 | Start Goal | form | macOS, Windows | Pick a project folder and an objective, then spawn a detached `unharnessed -p --goal "…" --mode json` run |
-| Unharnessed Runs | list | macOS, Windows | Running and finished runs, goal state, tokens and duration; kill, open log, resume |
+| Unharnessed Runs | list | macOS, Windows | Running and finished runs from every project, plus sessions running outside Raycast; filter by status or project; kill, open log, resume |
 | Runs in Menu Bar | menu bar | macOS only | The same runs at a glance, with notifications on complete, blocked or budget limited |
 | Resume Session | list | macOS, Windows | Saved sessions from `~/.unharnessed/sessions`, opened with `unharnessed -r <id>` in the terminal or in VS Code |
 | Autonomous Run | form | macOS, Windows | Objective plus gate commands (`cargo test`, `npm run lint`) and limits, run with `--autonomous` |
@@ -58,6 +58,7 @@ Raycast extension                  Run folder (Raycast support dir)       Detach
 - **Status comes from the events, not the exit code.** Unharnessed exits 0 in JSON mode even when a goal ends blocked, out of budget or in error, so a goal run's verdict is its last `goal_update`. An autonomous run reports its gates only through its exit code and stderr. A run whose heartbeat stops without an exit record is shown as lost.
 - **Fallback.** If Raycast's runtime is not a standalone Node binary, Unharnessed is started directly with its output redirected to the run folder; the exit code is then unknown.
 - **Your shell environment.** On macOS, runs get your login shell's environment, so `uv`, `git`, `npm` or `cargo` are found as in your terminal.
+- **Runs started elsewhere.** A session that Unharnessed is running outside Raycast (from a terminal, for example) shows under Running Elsewhere. It is found through Unharnessed's session leases, which stay behind after a process exits, so a lease only counts when its process is alive and has the start time the lease recorded. Its objective and tokens come from the session file. The extension did not start it, so it cannot stop it.
 - **Budget.** Every goal gets a token budget (`--goal-token-budget`), 2,000,000 by default.
 - **Handoff.** Conversations open with `unharnessed -r <session file>` in your terminal, or the project opens in VS Code.
 
@@ -86,7 +87,7 @@ The extension targets macOS and Windows. Raycast for Windows has no menu bar com
 | Preference | Default |
 | --- | --- |
 | Path to the `unharnessed` binary | see [Platforms](#platforms) |
-| Project roots the extension may start runs in | `~/Developer` (`%USERPROFILE%\Developer` on Windows) |
+| Project roots the extension may start runs in, separated by commas or semicolons (e.g. `~/Developer, ~/Work`) | `~/Developer` (`%USERPROFILE%\Developer` on Windows) |
 | Default model and reasoning effort | Unharnessed's own defaults |
 | Goal token budget | 2,000,000 tokens |
 | Terminal app for handoff | Ghostty on macOS (iTerm2, Terminal), Windows Terminal on Windows (PowerShell) |
