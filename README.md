@@ -88,7 +88,7 @@ The extension targets macOS and Windows. Raycast for Windows has no menu bar com
 | --- | --- |
 | Path to the `unharnessed` binary | see [Platforms](#platforms) |
 | Project roots the extension may start runs in, separated by commas or semicolons (e.g. `~/Developer, ~/Work`) | `~/Developer` (`%USERPROFILE%\Developer` on Windows) |
-| Default model and reasoning effort | Unharnessed's own defaults |
+| Default model (as `provider/id`) and reasoning effort; the forms list only the models of providers you are logged in to (`unharnessed model list`) | Unharnessed's own defaults |
 | Goal token budget | 2,000,000 tokens |
 | Terminal app for handoff | Ghostty on macOS (iTerm2, Terminal), Windows Terminal on Windows (PowerShell) |
 | Sessions folder | `~/.unharnessed/sessions` |

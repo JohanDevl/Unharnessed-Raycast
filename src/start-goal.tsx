@@ -1,6 +1,7 @@
 import { Action, ActionPanel, Form, Icon, showToast, Toast, useNavigation } from "@raycast/api";
 import { FormValidation, showFailureToast, useForm } from "@raycast/utils";
-import { goalArgs, modelAndThinking } from "@/lib/cli";
+import { DEFAULT_MODEL, goalArgs, modelAndThinking } from "@/lib/cli";
+import { ModelDropdown } from "@/lib/components/ModelDropdown";
 import { ProjectDropdown } from "@/lib/components/ProjectDropdown";
 import { RunDetail } from "@/lib/components/RunDetail";
 import { ThinkingDropdown } from "@/lib/components/ThinkingDropdown";
@@ -23,7 +24,7 @@ export default function StartGoal() {
   const { handleSubmit, itemProps } = useForm<Values>({
     initialValues: {
       tokenBudget: String(settings.goalTokenBudget),
-      model: settings.defaultModel ?? "",
+      model: settings.defaultModel ?? DEFAULT_MODEL,
       thinking: settings.defaultThinking ?? "default",
     },
     validation: {
@@ -75,7 +76,7 @@ export default function StartGoal() {
       />
       <Form.TextField {...itemProps.tokenBudget} title="Token Budget" info="Passed as --goal-token-budget." />
       <Form.Separator />
-      <Form.TextField {...itemProps.model} title="Model" placeholder="Unharnessed default" />
+      <ModelDropdown {...itemProps.model} />
       <ThinkingDropdown {...itemProps.thinking} />
     </Form>
   );

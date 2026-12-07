@@ -235,7 +235,7 @@
       "type": "textfield",
       "required": false,
       "title": "Default Model",
-      "description": "Model id or provider/id passed as --model. Leave empty to use Unharnessed's own default.",
+      "description": "Model the forms select first, as provider/id (see unharnessed model list). Leave empty to use Unharnessed's own default.",
       "placeholder": "anthropic/claude-opus-5-5"
     },
     {

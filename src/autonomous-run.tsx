@@ -1,7 +1,8 @@
 import { Action, ActionPanel, Form, Icon, showToast, Toast, useNavigation } from "@raycast/api";
 import { FormValidation, showFailureToast, useForm } from "@raycast/utils";
-import { autonomousArgs, modelAndThinking, parseGates } from "@/lib/cli";
+import { DEFAULT_MODEL, autonomousArgs, modelAndThinking, parseGates } from "@/lib/cli";
 import type { AutonomousLimits } from "@/lib/cli";
+import { ModelDropdown } from "@/lib/components/ModelDropdown";
 import { ProjectDropdown } from "@/lib/components/ProjectDropdown";
 import { RunDetail } from "@/lib/components/RunDetail";
 import { ThinkingDropdown } from "@/lib/components/ThinkingDropdown";
@@ -30,7 +31,7 @@ export default function AutonomousRun() {
   const settings = getSettings();
 
   const { handleSubmit, itemProps } = useForm<Values>({
-    initialValues: { model: settings.defaultModel ?? "", thinking: settings.defaultThinking ?? "default" },
+    initialValues: { model: settings.defaultModel ?? DEFAULT_MODEL, thinking: settings.defaultThinking ?? "default" },
     validation: {
       project: FormValidation.Required,
       objective: (value) => {
@@ -103,7 +104,7 @@ export default function AutonomousRun() {
       <Form.TextField {...itemProps.maxTokens} title="Max Tokens" placeholder="80000" />
       <Form.TextField {...itemProps.timeoutMinutes} title="Timeout (Minutes)" placeholder="30" />
       <Form.Separator />
-      <Form.TextField {...itemProps.model} title="Model" placeholder="Unharnessed default" />
+      <ModelDropdown {...itemProps.model} />
       <ThinkingDropdown {...itemProps.thinking} />
     </Form>
   );

@@ -100,11 +100,19 @@ export function parseGates(text: string): string[] {
     .filter(Boolean);
 }
 
+/** The model dropdown's value for "let Unharnessed pick": no `--model` at all. */
+export const DEFAULT_MODEL = "default";
+
+/**
+ * The model and effort a run uses. Omitted values fall back to the preferences;
+ * the dropdowns' "default" asks for Unharnessed's own choice.
+ */
 export function modelAndThinking(
   settings: Settings,
   model?: string,
   thinking?: string,
 ): Pick<CommonOptions, "model" | "thinking"> {
   const chosenThinking = thinking && thinking !== "default" ? (thinking as ThinkingLevel) : settings.defaultThinking;
-  return { model: model?.trim() || settings.defaultModel, thinking: chosenThinking };
+  const chosenModel = model === DEFAULT_MODEL ? undefined : model?.trim() || settings.defaultModel;
+  return { model: chosenModel, thinking: chosenThinking };
 }
