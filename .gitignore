@@ -14,3 +14,6 @@ compiled_raycast_rust
 .claude
 CLAUDE.md
 .mcp.json
+
+# build output
+/dist

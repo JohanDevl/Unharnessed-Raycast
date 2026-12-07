@@ -11,9 +11,9 @@ This extension makes Raycast the launcher and the monitor for that work. It is *
 
 ## Status
 
-Planning. Nothing is implemented yet. See the project brief for the full design.
+Version 1 is implemented and builds, lints and type-checks. It has not yet been run against a real Unharnessed binary, nor on Raycast for Windows.
 
-## Planned commands
+## Commands
 
 | Command | Raycast mode | Platforms | What it does |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Planning. Nothing is implemented yet. See the project brief for the full design.
 | Autonomous Run | form | macOS, Windows | Objective plus gate commands (`cargo test`, `npm run lint`) and limits, run with `--autonomous` |
 | Quick Ask | form + detail | macOS, Windows | One-shot `-p` question in a chosen folder (lowest priority) |
 
-## Planned AI tools
+## AI tools
 
 Raycast AI can start and follow runs through these tools, for example *"@unharnessed start a goal in radarr-raycast: migrate the tests to vitest"* or *"@unharnessed where is my goal on Klef?"*.
 
@@ -43,19 +43,23 @@ Raycast AI can start and follow runs through these tools, for example *"@unharne
 ## How it works
 
 ```text
-Raycast extension                 Run registry (disk)            unharnessed -p --mode json
-┌──────────────────────┐ record  ┌──────────────────────┐ events ┌──────────────────────────┐
-│ Start Goal / Auto    │───────▶ │ runs.json (PID, goal)│ ◀───── │ detached process,        │
-│                      │──────────── spawn detached ───────────▶ │ survives Raycast closing │
-│ Unharnessed Runs     │─ poll ▶ │ one event log / run  │        └──────────────────────────┘
-│ Resume Session       │─ read ▶ ~/.unharnessed/sessions ── open ▶ Terminal or VS Code
+Raycast extension                  Run folder (Raycast support dir)       Detached process tree
+┌──────────────────────┐  start   ┌──────────────────────────────┐        ┌──────────────────────────┐
+│ Start Goal / Auto /  │────────▶ │ runs/<id>/meta.json          │ spawn  │ supervisor.js (Node)     │
+│ Quick Ask / AI tools │          │ runs/<id>/state.json      ◀──┼────────│  └─ unharnessed -p       │
+│                      │          │ runs/<id>/events.jsonl       │ writes │     --mode json          │
+│ Runs / Menu Bar      │─ read ─▶ │ runs/<id>/stderr.log         │        └──────────────────────────┘
+│ Resume Session       │─ read ─▶ ~/.unharnessed/sessions ──── open ──▶ Terminal or VS Code
 └──────────────────────┘
 ```
 
-- Runs are spawned **detached**, with their output written to a log file. Raycast stops a command's process when its window closes, so the extension never owns a run.
-- The run list and the menu bar read the logs; neither holds a connection to the agent. The menu bar refreshes every minute.
-- Every goal gets a token budget (`--goal-token-budget`), 2,000,000 by default.
-- Conversations are handed off to `unharnessed -r <id>` in the terminal, or to VS Code.
+- **Every run is detached.** Raycast stops a command's process when its window closes, so the extension never owns a run. It starts a small supervisor (`assets/supervisor.js`, run by Raycast's own Node runtime) and returns.
+- **One folder per run.** The extension writes `meta.json` once. The supervisor is the only writer of the other files: it keeps `events.jsonl` without the streaming deltas, folds the event stream into `state.json` (session id, goal state, tokens, cost, last message), writes a heartbeat every 5 seconds and records the exit code. Every `state.json` write is atomic.
+- **Status comes from the events, not the exit code.** Unharnessed exits 0 in JSON mode even when a goal ends blocked, out of budget or in error, so a goal run's verdict is its last `goal_update`. An autonomous run reports its gates only through its exit code and stderr. A run whose heartbeat stops without an exit record is shown as lost.
+- **Fallback.** If Raycast's runtime is not a standalone Node binary, Unharnessed is started directly with its output redirected to the run folder; the exit code is then unknown.
+- **Your shell environment.** On macOS, runs get your login shell's environment, so `uv`, `git`, `npm` or `cargo` are found as in your terminal.
+- **Budget.** Every goal gets a token budget (`--goal-token-budget`), 2,000,000 by default.
+- **Handoff.** Conversations open with `unharnessed -r <session file>` in your terminal, or the project opens in VS Code.
 
 ## Platforms
 
@@ -68,6 +72,7 @@ The extension targets macOS and Windows. Raycast for Windows has no menu bar com
 | Default project root | `~/Developer` | `%USERPROFILE%\Developer` |
 | Default terminal | Ghostty | Windows Terminal |
 | Run monitor | menu bar and list | list |
+| Autonomous gates | run through `bash` | need `bash` on `PATH` (Git Bash) |
 
 ## Requirements
 
@@ -76,7 +81,7 @@ The extension targets macOS and Windows. Raycast for Windows has no menu bar com
 - [uv](https://docs.astral.sh/uv/), which Unharnessed needs to build its Python kernel
 - A provider configured in Unharnessed (subscription sign-in or API key)
 
-## Planned preferences
+## Preferences
 
 | Preference | Default |
 | --- | --- |
@@ -84,16 +89,17 @@ The extension targets macOS and Windows. Raycast for Windows has no menu bar com
 | Project roots the extension may start runs in | `~/Developer` (`%USERPROFILE%\Developer` on Windows) |
 | Default model and reasoning effort | Unharnessed's own defaults |
 | Goal token budget | 2,000,000 tokens |
-| Terminal app for handoff | Ghostty on macOS (iTerm2, Terminal, Warp), Windows Terminal on Windows (PowerShell) |
+| Terminal app for handoff | Ghostty on macOS (iTerm2, Terminal), Windows Terminal on Windows (PowerShell) |
+| Sessions folder | `~/.unharnessed/sessions` |
 
 ## Development
-
-Not scaffolded yet. Once it is:
 
 ```bash
 npm install
 npm run dev
 ```
+
+Checks: `npm run build`, `npm run lint` and `npm run type-check`.
 
 ## License
 
