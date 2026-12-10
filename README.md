@@ -11,7 +11,7 @@ This extension makes Raycast the launcher and the monitor for that work. It is *
 
 ## Status
 
-Version 1 is implemented and builds, lints and type-checks. It has not yet been run against a real Unharnessed binary, nor on Raycast for Windows.
+Version 1 is implemented and builds, lints and type-checks. It has not yet been run against a real Unharnessed binary, nor on Raycast for Windows. The widgets were rendered outside Raycast against real run folders and session files, but not yet checked on screen at every card size.
 
 ## Commands
 
@@ -24,6 +24,22 @@ Version 1 is implemented and builds, lints and type-checks. It has not yet been 
 | Autonomous Run | form | macOS, Windows | Objective plus gate commands (`cargo test`, `npm run lint`) and limits, run with `--autonomous` |
 | Quick Ask | form + detail | macOS, Windows | One-shot `-p` question in a chosen folder (lowest priority) |
 | Set Default Model | list | macOS, Windows | Choose the model runs use when none is picked, from the models of the providers you are logged in to |
+
+## Widgets
+
+Widgets put the runs in Raycast's Root Search, above the results, so they are there each time Raycast opens. Add them with **Manage Widgets** (they need Raycast 2.16 or later). While a card is on screen it updates live; while Raycast is hidden, Raycast refreshes it at the interval below.
+
+| Widget | Template | Refresh | What it shows |
+| --- | --- | --- | --- |
+| Unharnessed Runs | list (rows or tiles) | 5m | Runs working now and sessions running outside Raycast, then the runs that stopped short in the last day, then the latest ones, each with its status, project, duration or age, and tokens |
+| Current Run | timer | 5m | A live stopwatch for the newest run working now, with the tool it is running and its tokens; a run that ended in the last 12 hours stays with its final time, in its status color |
+| Goal Budgets | gauges (rings or dials) | 5m | How much of its token budget each running goal used, green, then yellow from 75% and red from 90%, the closest to its budget first; goals that ended in the last day follow, faded |
+| Usage Today | stats | 30m | Today's cost and tokens across every Unharnessed session, what is running, and how many of today's runs completed; with a daily cost budget, the cost fills a ring toward it |
+| Usage Trends | charts | 1h | Cost, tokens and sessions per day over 14 days, with the average active day as a dashed line, and tokens per hour over the last 24 hours |
+
+- **Actions.** Enter on a run opens its details in the Unharnessed Runs command. Its action panel resumes it, opens its transcript or project, or stops it, as in the list. The card's own actions open the list, Start Goal, Autonomous Run and Resume Session.
+- **Usage comes from the session files.** Every assistant message Unharnessed saves records its tokens and cost, so the usage widgets count every session, started from Raycast or not. Tokens are input plus output, the count goal budgets are charged with. Session files only grow, so each is read once: the extension keeps, in its cache, how far each file was read and its usage per hour, and later refreshes only read what was appended.
+- **Preferences.** Unharnessed Runs has a Layout (rows or tiles), Goal Budgets a Gauge Style (rings or dials), and Usage Today an optional Daily Cost Budget in US dollars. Set them in Manage Widgets or with **Configure Widget** in a card's action panel.
 
 ## AI tools
 
@@ -49,8 +65,8 @@ Raycast extension                  Run folder (Raycast support dir)       Detach
 │ Start Goal / Auto /  │────────▶ │ runs/<id>/meta.json          │ spawn  │ supervisor.js (Node)     │
 │ Quick Ask / AI tools │          │ runs/<id>/state.json      ◀──┼────────│  └─ unharnessed -p       │
 │                      │          │ runs/<id>/events.jsonl       │ writes │     --mode json          │
-│ Runs / Menu Bar      │─ read ─▶ │ runs/<id>/stderr.log         │        └──────────────────────────┘
-│ Resume Session       │─ read ─▶ ~/.unharnessed/sessions ──── open ──▶ Terminal or VS Code
+│ Runs / Menu Bar /    │─ read ─▶ │ runs/<id>/stderr.log         │        └──────────────────────────┘
+│ Widgets / Resume     │─ read ─▶ ~/.unharnessed/sessions ──── open ──▶ Terminal or VS Code
 └──────────────────────┘
 ```
 
@@ -81,7 +97,7 @@ The extension targets macOS and Windows. Raycast for Windows has no menu bar com
 
 ## Requirements
 
-- Raycast for macOS or Windows
+- Raycast for macOS or Windows (2.16 or later for the widgets)
 - [Unharnessed](https://github.com/unharnessed-agent/Unharnessed#install) installed
 - [uv](https://docs.astral.sh/uv/), which Unharnessed needs to build its Python kernel
 - A provider configured in Unharnessed (subscription sign-in or API key)
