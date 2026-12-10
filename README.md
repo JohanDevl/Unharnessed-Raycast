@@ -32,14 +32,14 @@ Widgets put the runs in Raycast's Root Search, above the results, so they are th
 | Widget | Template | Refresh | What it shows |
 | --- | --- | --- | --- |
 | Unharnessed Runs | list (rows or tiles) | 5m | Runs working now and sessions running outside Raycast, then the runs that stopped short in the last day, then the latest ones, each with its status, project, duration or age, and tokens |
-| Current Run | timer | 5m | A live stopwatch for the newest run working now, with the tool it is running and its tokens; a run that ended in the last 12 hours stays with its final time, in its status color |
+| Current Run | timer | 5m | A live stopwatch for one run working now (the newest by default, from Raycast or outside it), with the tool it is running, its tokens and how many others are running; a run that ended in the last 12 hours stays with its final time, in its status color |
 | Goal Budgets | gauges (rings or dials) | 5m | How much of its token budget each running goal used, green, then yellow from 75% and red from 90%, the closest to its budget first; goals that ended in the last day follow, faded |
 | Usage Today | stats | 30m | Today's cost and tokens across every Unharnessed session, what is running, and how many of today's runs completed; with a daily cost budget, the cost fills a ring toward it |
 | Usage Trends | charts | 1h | Cost, tokens and sessions per day over 14 days, with the average active day as a dashed line, and tokens per hour over the last 24 hours |
 
 - **Actions.** Enter on a run opens its details in the Unharnessed Runs command. Its action panel resumes it, opens its transcript or project, or stops it, as in the list. The card's own actions open the list, Start Goal, Autonomous Run and Resume Session.
 - **Usage comes from the session files.** Every assistant message Unharnessed saves records its tokens and cost, so the usage widgets count every session, started from Raycast or not. Tokens are input plus output, the count goal budgets are charged with. Session files only grow, so each is read once: the extension keeps, in its cache, how far each file was read and its usage per hour, and later refreshes only read what was appended.
-- **Preferences.** Unharnessed Runs has a Layout (rows or tiles), Goal Budgets a Gauge Style (rings or dials), and Usage Today an optional Daily Cost Budget in US dollars. Set them in Manage Widgets or with **Configure Widget** in a card's action panel.
+- **Preferences.** Unharnessed Runs has a Layout (rows or tiles); Current Run a Run Shown (newest or oldest, when several are working) and an optional Project, so the card only follows the runs of one project folder; Goal Budgets a Gauge Style (rings or dials); and Usage Today an optional Daily Cost Budget in US dollars. Set them in Manage Widgets or with **Configure Widget** in a card's action panel.
 
 ## AI tools
 

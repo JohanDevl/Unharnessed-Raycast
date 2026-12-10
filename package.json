@@ -97,7 +97,35 @@
       "name": "current-run",
       "title": "Current Run",
       "description": "A live timer for the run working now, with what it is doing and the tokens it used. A run that just ended stays with its final time.",
-      "interval": "5m"
+      "interval": "5m",
+      "preferences": [
+        {
+          "name": "runOrder",
+          "type": "dropdown",
+          "required": false,
+          "title": "Run Shown",
+          "description": "Which run the card follows when several are working.",
+          "default": "newest",
+          "data": [
+            {
+              "title": "Newest",
+              "value": "newest"
+            },
+            {
+              "title": "Oldest",
+              "value": "oldest"
+            }
+          ]
+        },
+        {
+          "name": "project",
+          "type": "textfield",
+          "required": false,
+          "title": "Project",
+          "description": "Only follow runs in this project folder, e.g. radarr-raycast. Leave empty for every project.",
+          "placeholder": "radarr-raycast"
+        }
+      ]
     },
     {
       "name": "goal-budgets",

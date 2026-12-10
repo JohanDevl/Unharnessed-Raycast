@@ -12,3 +12,4 @@
 - Set Default Model command, and model pickers limited to the models Unharnessed can use
 - AI tools to start and follow runs from Raycast AI
 - Root Search widgets: Unharnessed Runs (list), Current Run (live timer), Goal Budgets (gauges), Usage Today (stats) and Usage Trends (charts of cost, tokens and sessions)
+- Current Run widget preferences to follow the newest or oldest working run, and only the runs of one project
