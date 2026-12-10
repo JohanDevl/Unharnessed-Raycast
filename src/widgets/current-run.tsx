@@ -1,9 +1,23 @@
-import { Color, Widget, getPreferenceValues } from "@raycast/api";
+import { Color, Icon, Widget, getPreferenceValues } from "@raycast/api";
+import { usePromise } from "@raycast/utils";
 import path from "path";
 import { CardActions } from "@/lib/components/CardActions";
 import { WidgetSessionActions } from "@/lib/components/WidgetSessionActions";
 import { WidgetRunActions } from "@/lib/components/WidgetRunActions";
-import { STATUS_LABEL, formatTokens, oneLine, projectName, runTokens, statusColor } from "@/lib/format";
+import { thinkingLabel } from "@/lib/components/ThinkingDropdown";
+import {
+  STATUS_LABEL,
+  formatCost,
+  formatDuration,
+  formatTokens,
+  oneLine,
+  projectName,
+  runDuration,
+  runReason,
+  runTokens,
+  statusIcon,
+} from "@/lib/format";
+import { modelName, readModelCatalog } from "@/lib/models";
 import type { RunActivity } from "@/lib/runs/activity";
 import type { RunView } from "@/lib/runs/types";
 import type { SessionInfo } from "@/lib/sessions";
@@ -52,10 +66,22 @@ function joined(parts: (string | undefined)[]): string {
   return parts.filter(Boolean).join(" · ");
 }
 
+/** "4.4K tokens", with the goal's budget when it has one: "4.4K of 2M tokens". */
+function tokensText(used: number | undefined, budget: number | undefined): string {
+  return budget ? `${formatTokens(used)} of ${formatTokens(budget)} tokens` : `${formatTokens(used)} tokens`;
+}
+
+function budgetShare(used: number | undefined, budget: number | undefined): Widget.Accessory[] {
+  if (!budget) return [];
+  const share = ((used ?? 0) / budget) * 100;
+  return [{ text: `${share < 1 && share > 0 ? "<1" : Math.round(share)}%`, tooltip: "Share of the token budget used" }];
+}
+
 export default function CurrentRun() {
   const { runOrder, project } = getPreferenceValues<Preferences.Widgets.CurrentRun>();
   const filter = project?.trim().toLowerCase() ?? "";
   const { data, isLoading, error, revalidate } = useBoard();
+  const { data: catalog } = usePromise(readModelCatalog, []);
   const runs = data?.runs ?? [];
   const elsewhere = data?.elsewhere ?? [];
   const active = runs.filter((run) => run.isActive);
@@ -74,29 +100,52 @@ export default function CurrentRun() {
     Boolean(run?.isActive),
   );
   const running = active.length + elsewhere.length;
+  const now = Date.now();
 
   if (run) {
-    const title = `${projectName(run)} · ${oneLine(run.meta.objective, 60)}`;
-    const subtitle = run.isActive
-      ? joined([
-          oneLine(doing(activity) ?? STATUS_LABEL[run.status], 70),
-          `${formatTokens(runTokens(run))} tokens`,
-          others(running - 1),
-        ])
-      : joined([STATUS_LABEL[run.status], `${formatTokens(runTokens(run))} tokens`]);
+    const goal = run.goal;
+    const budget = goal?.tokenBudget ?? run.meta.tokenBudget;
+    const used = runTokens(run);
+    const model = run.state?.model ?? run.meta.model;
+    const status = run.isActive
+      ? oneLine(doing(activity) ?? STATUS_LABEL[run.status], 80)
+      : oneLine(joined([STATUS_LABEL[run.status], runReason(run)]), 80);
     return (
-      <Widget.Timer
+      <Widget.List
         isLoading={isLoading || activityLoading}
-        title={title}
-        subtitle={subtitle}
-        startedAt={run.startedAt}
-        // A finished run's time stays at its full length.
-        pausedAt={run.isActive ? undefined : (run.endedAt ?? undefined)}
-        color={run.isActive ? Color.Blue : statusColor(run.status)}
+        layout="rows"
         actions={<WidgetRunActions run={run} onChange={revalidate} />}
       >
-        <Widget.EmptyState title="Nothing running" subtitle="Press Enter to start a goal" />
-      </Widget.Timer>
+        <Widget.List.Item
+          icon={{ value: statusIcon(run.status), tooltip: STATUS_LABEL[run.status] }}
+          title={oneLine(run.meta.objective, 80)}
+          accessories={[
+            {
+              icon: Icon.Clock,
+              // A finished run's time stays at its full length.
+              text: { value: formatDuration(runDuration(run, now)), color: run.isActive ? Color.Blue : undefined },
+              tooltip: run.startedAt.toLocaleString(),
+            },
+          ]}
+        />
+        <Widget.List.Item
+          icon={Icon.Folder}
+          title={projectName(run)}
+          subtitle={status}
+          accessories={run.isActive && running > 1 ? [{ text: others(running - 1) }] : []}
+        />
+        <Widget.List.Item
+          icon={Icon.Coins}
+          title={tokensText(used, budget)}
+          subtitle={formatCost(run.state?.usage.cost)}
+          accessories={budgetShare(used, budget)}
+        />
+        <Widget.List.Item
+          icon={Icon.ComputerChip}
+          title={model ? (catalog ? modelName(model, catalog) : model) : "Unharnessed default model"}
+          subtitle={run.meta.thinking ? `${thinkingLabel(run.meta.thinking)} effort` : "Default effort"}
+        />
+      </Widget.List>
     );
   }
 
@@ -104,25 +153,41 @@ export default function CurrentRun() {
     const goal = session.goal && session.goal.status !== "idle" ? session.goal : null;
     const project = session.cwd ? path.basename(session.cwd) : "Session";
     return (
-      <Widget.Timer
+      <Widget.List
         isLoading={isLoading}
-        title={`${project} · ${oneLine(goal?.objective ?? session.title, 60)}`}
-        subtitle={joined([
-          "Outside Raycast",
-          goal?.tokensUsed !== undefined ? `${formatTokens(goal.tokensUsed)} tokens` : undefined,
-          others(running - 1),
-        ])}
-        startedAt={session.createdAt}
-        color={Color.Blue}
+        layout="rows"
         actions={<WidgetSessionActions session={session} onRefresh={revalidate} />}
       >
-        <Widget.EmptyState title="Nothing running" subtitle="Press Enter to start a goal" />
-      </Widget.Timer>
+        <Widget.List.Item
+          icon={{ value: { source: Icon.CircleProgress50, tintColor: Color.Blue }, tooltip: "Running" }}
+          title={oneLine(goal?.objective ?? session.title, 80)}
+          accessories={[
+            {
+              icon: Icon.Clock,
+              text: { value: formatDuration(now - session.createdAt.getTime()), color: Color.Blue },
+              tooltip: session.createdAt.toLocaleString(),
+            },
+          ]}
+        />
+        <Widget.List.Item
+          icon={Icon.Folder}
+          title={project}
+          subtitle="Running outside Raycast"
+          accessories={running > 1 ? [{ text: others(running - 1) }] : []}
+        />
+        {goal?.tokensUsed !== undefined && (
+          <Widget.List.Item
+            icon={Icon.Coins}
+            title={tokensText(goal.tokensUsed, goal.tokenBudget)}
+            accessories={budgetShare(goal.tokensUsed, goal.tokenBudget)}
+          />
+        )}
+      </Widget.List>
     );
   }
 
   return (
-    <Widget.Timer isLoading={isLoading} title="Unharnessed" actions={<CardActions onRefresh={revalidate} startFirst />}>
+    <Widget.List isLoading={isLoading} actions={<CardActions onRefresh={revalidate} startFirst />}>
       {error ? (
         <Widget.EmptyState title="Couldn't read the runs" subtitle={oneLine(error.message, 80)} />
       ) : (
@@ -131,6 +196,6 @@ export default function CurrentRun() {
           subtitle="Press Enter to start a goal"
         />
       )}
-    </Widget.Timer>
+    </Widget.List>
   );
 }

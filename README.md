@@ -32,7 +32,7 @@ Widgets put the runs in Raycast's Root Search, above the results, so they are th
 | Widget | Template | Refresh | What it shows |
 | --- | --- | --- | --- |
 | Unharnessed Runs | list (rows or tiles) | 5m | Runs working now and sessions running outside Raycast, then the runs that stopped short in the last day, then the latest ones, each with its status, project, duration or age, and tokens |
-| Current Run | timer | 5m | A live stopwatch for one run working now (the newest by default, from Raycast or outside it), with the tool it is running, its tokens and how many others are running; a run that ended in the last 12 hours stays with its final time, in its status color |
+| Current Run | list (rows) | 5m | One run working now (the newest by default, from Raycast or outside it): its objective, project and elapsed time, the tool it is running and how many others are running, its tokens against the goal budget and its cost, then its model and reasoning effort; a run that ended in the last 12 hours stays with its final time and status |
 | Goal Budgets | gauges (rings or dials) | 5m | How much of its token budget each running goal used, green, then yellow from 75% and red from 90%, the closest to its budget first; goals that ended in the last day follow, faded |
 | Usage Today | stats | 30m | Today's cost and tokens across every Unharnessed session, what is running, and how many of today's runs completed; with a daily cost budget, the cost fills a ring toward it |
 | Usage Trends | charts | 1h | Cost, tokens and sessions per day over 14 days, with the average active day as a dashed line, and tokens per hour over the last 24 hours |

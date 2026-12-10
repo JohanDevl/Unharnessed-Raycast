@@ -96,7 +96,7 @@
     {
       "name": "current-run",
       "title": "Current Run",
-      "description": "A live timer for the run working now, with what it is doing and the tokens it used. A run that just ended stays with its final time.",
+      "description": "The run working now: its objective and elapsed time, what it is doing, its tokens, cost and model. A run that just ended stays with its final time.",
       "interval": "5m",
       "preferences": [
         {
