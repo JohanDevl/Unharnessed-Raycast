@@ -13,3 +13,5 @@
 - AI tools to start and follow runs from Raycast AI
 - Root Search widgets: Unharnessed Runs (list), Current Run (live timer), Goal Budgets (gauges), Usage Today (stats) and Usage Trends (charts of cost, tokens and sessions)
 - Current Run widget preferences to follow the newest or oldest working run, and only the runs of one project
+- Editor preference to open projects in any app instead of VS Code
+- Enter on a session running outside Raycast in a widget opens the Unharnessed Runs list on that session

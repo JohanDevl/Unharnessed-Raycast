@@ -1,7 +1,7 @@
 import { Action, ActionPanel, Icon, Keyboard, showInFinder } from "@raycast/api";
 import { showFailureToast } from "@raycast/utils";
 import type { ReactNode } from "react";
-import { openInVSCode } from "@/lib/handoff";
+import { editorName, openInEditor } from "@/lib/handoff";
 import { fileManagerName } from "@/lib/platform";
 import type { SessionInfo } from "@/lib/sessions";
 
@@ -20,9 +20,9 @@ export function ElsewhereActions({ session, onRefresh, primary }: Props) {
         {primary}
         {session.cwd && (
           <Action
-            title="Open Project in VS Code"
+            title={`Open Project in ${editorName()}`}
             icon={Icon.Code}
-            onAction={() => openInVSCode(session.cwd).catch((error) => showFailureToast(error))}
+            onAction={() => openInEditor(session.cwd).catch((error) => showFailureToast(error))}
           />
         )}
         <Action

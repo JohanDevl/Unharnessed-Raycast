@@ -57,15 +57,15 @@ function projectsOf(cwds: string[]): Project[] {
     .sort((a, b) => a.title.localeCompare(b.title));
 }
 
-/** Widgets open a run's details by launching this command with the run's id. */
-type LaunchContext = { runId?: string };
+/** Widgets launch this command with a run's id to open its details, or a session's id to select it in the list. */
+type LaunchContext = { runId?: string; sessionId?: string };
 
 export default function Command(props: LaunchProps<{ launchContext: LaunchContext }>) {
   const runId = props.launchContext?.runId;
-  return runId ? <RunDetail runId={runId} /> : <Runs />;
+  return runId ? <RunDetail runId={runId} /> : <Runs selectedSessionId={props.launchContext?.sessionId} />;
 }
 
-function Runs() {
+function Runs({ selectedSessionId }: { selectedSessionId?: string }) {
   const { data: runs = [], isLoading, revalidate } = useRuns();
   const { data: sessions = [], isLoading: sessionsLoading, revalidate: revalidateSessions } = useRunningSessions();
   const [filter, setFilter] = useState<Filter>("all");
@@ -121,6 +121,7 @@ function Runs() {
   return (
     <List
       isLoading={isLoading || sessionsLoading}
+      selectedItemId={selectedSessionId ? sessionItemId(selectedSessionId) : undefined}
       searchBarPlaceholder="Search runs by objective or project"
       searchBarAccessory={
         <List.Dropdown tooltip="Filter runs" storeValue onChange={(value) => setFilter(value as Filter)}>
@@ -166,6 +167,10 @@ function Runs() {
   );
 }
 
+function sessionItemId(sessionId: string): string {
+  return `session-${sessionId}`;
+}
+
 /** A session a live Unharnessed process outside Raycast holds: read from its session file, not supervised. */
 function ElsewhereItem({ session, onRefresh }: { session: SessionInfo; onRefresh: () => void }) {
   const goal = session.goal && session.goal.status !== "idle" ? session.goal : null;
@@ -189,6 +194,7 @@ function ElsewhereItem({ session, onRefresh }: { session: SessionInfo; onRefresh
   });
   return (
     <List.Item
+      id={sessionItemId(session.id)}
       icon={{ source: Icon.CircleProgress50, tintColor: Color.Blue }}
       title={oneLine(goal?.objective ?? session.title, 70)}
       subtitle={session.cwd ? path.basename(session.cwd) : "Unknown folder"}

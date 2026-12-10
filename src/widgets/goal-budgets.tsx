@@ -2,7 +2,7 @@ import { Color, Widget, getPreferenceValues } from "@raycast/api";
 import path from "path";
 import type { ReactNode } from "react";
 import { CardActions } from "@/lib/components/CardActions";
-import { ElsewhereActions } from "@/lib/components/ElsewhereActions";
+import { WidgetSessionActions } from "@/lib/components/WidgetSessionActions";
 import { WidgetRunActions } from "@/lib/components/WidgetRunActions";
 import {
   STATUS_LABEL,
@@ -93,7 +93,7 @@ export default function GoalBudgets() {
           fraction={fraction}
           color={goalColor(fraction)}
           tooltip={`${oneLine(goal?.objective ?? session.title, 120)}\n${tokensLine(used, goal?.tokenBudget)} · running outside Raycast`}
-          actions={<ElsewhereActions session={session} onRefresh={revalidate} />}
+          actions={<WidgetSessionActions session={session} onRefresh={revalidate} />}
         />
       ),
     };

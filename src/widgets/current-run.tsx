@@ -1,7 +1,7 @@
 import { Color, Widget, getPreferenceValues } from "@raycast/api";
 import path from "path";
 import { CardActions } from "@/lib/components/CardActions";
-import { ElsewhereActions } from "@/lib/components/ElsewhereActions";
+import { WidgetSessionActions } from "@/lib/components/WidgetSessionActions";
 import { WidgetRunActions } from "@/lib/components/WidgetRunActions";
 import { STATUS_LABEL, formatTokens, oneLine, projectName, runTokens, statusColor } from "@/lib/format";
 import type { RunActivity } from "@/lib/runs/activity";
@@ -114,7 +114,7 @@ export default function CurrentRun() {
         ])}
         startedAt={session.createdAt}
         color={Color.Blue}
-        actions={<ElsewhereActions session={session} onRefresh={revalidate} />}
+        actions={<WidgetSessionActions session={session} onRefresh={revalidate} />}
       >
         <Widget.EmptyState title="Nothing running" subtitle="Press Enter to start a goal" />
       </Widget.Timer>

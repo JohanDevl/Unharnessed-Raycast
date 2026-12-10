@@ -393,6 +393,13 @@
       ]
     },
     {
+      "name": "editor",
+      "type": "appPicker",
+      "required": false,
+      "title": "Editor",
+      "description": "App that opens a run's project folder, such as VS Code, Cursor or Zed. Leave empty for VS Code."
+    },
+    {
       "name": "terminal",
       "type": "dropdown",
       "required": false,

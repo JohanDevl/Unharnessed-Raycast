@@ -1,7 +1,7 @@
 import { Color, Icon, Widget, getPreferenceValues } from "@raycast/api";
 import path from "path";
 import { CardActions } from "@/lib/components/CardActions";
-import { ElsewhereActions } from "@/lib/components/ElsewhereActions";
+import { WidgetSessionActions } from "@/lib/components/WidgetSessionActions";
 import { WidgetRunActions } from "@/lib/components/WidgetRunActions";
 import {
   STATUS_LABEL,
@@ -82,7 +82,7 @@ export default function ActiveRuns() {
         title={oneLine(goal?.objective ?? session.title, 80)}
         subtitle={session.cwd ? path.basename(session.cwd) : "Unknown folder"}
         accessories={sessionAccessories(session, now)}
-        actions={<ElsewhereActions session={session} onRefresh={revalidate} />}
+        actions={<WidgetSessionActions session={session} onRefresh={revalidate} />}
       />
     );
   };

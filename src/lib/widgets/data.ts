@@ -92,3 +92,8 @@ export async function openCommand(name: string, title: string, context?: Record<
 export function openRunDetails(runId: string): Promise<void> {
   return openCommand("runs", "the run", { runId });
 }
+
+/** Opens the Unharnessed Runs list on a session running outside Raycast, which has no details view. */
+export function openSessionInRuns(sessionId: string): Promise<void> {
+  return openCommand("runs", "Unharnessed Runs", { sessionId });
+}
