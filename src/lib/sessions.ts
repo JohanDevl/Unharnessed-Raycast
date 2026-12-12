@@ -156,6 +156,23 @@ async function readSession(file: string, running: Set<string>): Promise<SessionI
   }
 }
 
+/** Whether a live Unharnessed process holds this session file: resuming it is refused until that process ends. */
+export async function sessionIsHeld(file: string): Promise<boolean> {
+  const running = await runningSessionFiles();
+  let real = file;
+  try {
+    real = await fs.promises.realpath(file);
+  } catch {
+    // Keep the given path.
+  }
+  return running.has(samePathKey(real)) || running.has(samePathKey(file));
+}
+
+/** One saved session read from its file, with its goal's last state; null when the file is missing or unreadable. */
+export async function readSessionFile(file: string): Promise<SessionInfo | null> {
+  return readSession(file, await runningSessionFiles());
+}
+
 /** Sessions a live Unharnessed process holds right now, whoever started it. Newest first. */
 export async function listRunningSessions(): Promise<SessionInfo[]> {
   const files = [...new Set(await liveLeasePaths())];

@@ -8,7 +8,7 @@ import { descendantGroups, isSameProcess } from "@/lib/process";
 import { isWindows } from "@/lib/platform";
 import { ACTIVE_STATUSES, deriveStatus, displayGoal, heartbeatIsFresh } from "@/lib/runs/status";
 import { loadSupervisorModule } from "@/lib/runs/supervisor";
-import type { RunMeta, RunState, RunView } from "@/lib/runs/types";
+import type { ContinuedMarker, RunMeta, RunState, RunView } from "@/lib/runs/types";
 
 const MAX_RUNS = 200;
 const STDERR_TAIL_BYTES = 4000;
@@ -28,6 +28,7 @@ export const runFiles = {
   events: (dir: string) => path.join(dir, "events.jsonl"),
   stderr: (dir: string) => path.join(dir, "stderr.log"),
   killed: (dir: string) => path.join(dir, "killed.json"),
+  continued: (dir: string) => path.join(dir, "continued.json"),
   supervisorLog: (dir: string) => path.join(dir, "supervisor.log"),
   transcript: (dir: string) => path.join(dir, "transcript.html"),
 };
@@ -80,6 +81,7 @@ export async function readRun(id: string, now = Date.now()): Promise<RunView | n
   const state = meta.supervised ? await readJson<RunState>(runFiles.state(dir)) : await stateFromEvents(dir);
   const killed = await readJson<{ at: string }>(runFiles.killed(dir));
   const killedAt = killed?.at ?? null;
+  const continuedBy = await readJson<ContinuedMarker>(runFiles.continued(dir));
   // Checking the process costs a `ps`/`tasklist` call: only do it when the
   // exit record and the heartbeat cannot settle the status. A stale heartbeat is
   // always checked, since a machine waking from sleep writes its next one a few
@@ -98,6 +100,7 @@ export async function readRun(id: string, now = Date.now()): Promise<RunView | n
     isActive,
     goal: displayGoal(meta, state),
     stderrTail,
+    continuedBy,
     startedAt: new Date(meta.createdAt),
     endedAt: ended ? new Date(ended) : null,
     dir,

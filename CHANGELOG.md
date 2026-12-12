@@ -1,5 +1,12 @@
 # Unharnessed Changelog
 
+## [Continue Stopped Runs] - {PR_MERGE_DATE}
+
+- Continue Run starts a stopped run again in the background over the same session: it answers a blocked goal, resumes a paused one, restarts a goal that ended in error or out of budget, or sends a follow-up
+- Continue in Background in Resume Session does the same for any saved session no process holds
+- Auto-Continue preference: the menu bar continues goals that ended in error or were lost, after the provider's wait, at most twice in a row
+- Quota Wait preference, passed as `--background-wait-ms`, so a goal waits out a provider usage limit instead of ending in error
+
 ## [Root Search Widgets and Editor Choice] - {PR_MERGE_DATE}
 
 - Root Search widgets: Unharnessed Runs (list), Current Run (rows), Goal Budgets (gauges), Usage Today (stats) and Usage Trends (charts of cost, tokens and sessions)

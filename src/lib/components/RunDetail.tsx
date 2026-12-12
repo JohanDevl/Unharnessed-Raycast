@@ -153,6 +153,18 @@ export function RunDetailView({ run, onChange, isRoot }: ViewProps) {
             />
           )}
           {run.state?.sessionId && <Detail.Metadata.Label title="Session" text={run.state.sessionId} />}
+          {run.meta.continues && (
+            <Detail.Metadata.Label
+              title="Continues"
+              text={`${run.meta.continues.runId ?? "saved session"}${run.meta.continues.auto ? ` · auto-continue ${run.meta.continues.attempt}` : ""}`}
+            />
+          )}
+          {run.continuedBy && (
+            <Detail.Metadata.Label
+              title="Continued By"
+              text={`${run.continuedBy.runId ?? "starting…"}${run.continuedBy.auto ? " · auto-continue" : ""}`}
+            />
+          )}
           <Detail.Metadata.Label title="Run" text={run.meta.id} />
         </Detail.Metadata>
       }
