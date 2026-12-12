@@ -173,6 +173,26 @@ export async function readSessionFile(file: string): Promise<SessionInfo | null>
   return readSession(file, await runningSessionFiles());
 }
 
+const goalCache = new Map<string, { mtimeMs: number; size: number; goal: GoalState | null }>();
+
+/**
+ * The goal's last state in a session file, or null when there is none. Kept per file while its size and
+ * modification time stay the same, since lists poll every few seconds and session files only grow.
+ */
+export async function readSessionGoal(file: string): Promise<GoalState | null> {
+  try {
+    const { mtimeMs, size } = await fs.promises.stat(file);
+    const cached = goalCache.get(file);
+    if (cached && cached.mtimeMs === mtimeMs && cached.size === size) return cached.goal;
+    const text = size > TAIL_BYTES ? await readTail(file, TAIL_BYTES) : await fs.promises.readFile(file, "utf8");
+    const goal = lastGoal(parseLines(text, size > TAIL_BYTES));
+    goalCache.set(file, { mtimeMs, size, goal });
+    return goal;
+  } catch {
+    return null;
+  }
+}
+
 /** Sessions a live Unharnessed process holds right now, whoever started it. Newest first. */
 export async function listRunningSessions(): Promise<SessionInfo[]> {
   const files = [...new Set(await liveLeasePaths())];

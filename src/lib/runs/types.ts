@@ -109,6 +109,11 @@ export interface RunView {
   stderrTail: string;
   /** The run that continues this one, if any. */
   continuedBy: ContinuedMarker | null;
+  /**
+   * When the run stopped short but its goal was completed afterwards in the same session (resumed in a
+   * terminal, for example): the time the goal completed. The run then reads as complete.
+   */
+  completedLater: Date | null;
   startedAt: Date;
   endedAt: Date | null;
   dir: string;

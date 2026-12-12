@@ -67,6 +67,11 @@ function stepLine(step: ToolStep): string {
 function markdown(run: RunView, activity: RunActivity | undefined, now: number): string {
   const parts = [`# ${KIND_LABEL[run.meta.kind]}`, run.meta.objective];
   const reason = runReason(run);
+  if (run.completedLater) {
+    parts.push(
+      "> This run stopped before its goal was done. The goal was completed afterwards in the same session, outside this run.",
+    );
+  }
   if (reason) parts.push(`## ${run.status === "blocked" ? "Why it stopped" : "What went wrong"}`, fence(reason));
   if (run.meta.gates?.length) parts.push("## Gates", fence(run.meta.gates.join("\n")));
   if (run.isActive && activity && hasActivity(activity)) {
@@ -158,6 +163,9 @@ export function RunDetailView({ run, onChange, isRoot }: ViewProps) {
               title="Continues"
               text={`${run.meta.continues.runId ?? "saved session"}${run.meta.continues.auto ? ` · auto-continue ${run.meta.continues.attempt}` : ""}`}
             />
+          )}
+          {run.completedLater && (
+            <Detail.Metadata.Label title="Completed Later" text={run.completedLater.toLocaleString()} />
           )}
           {run.continuedBy && (
             <Detail.Metadata.Label

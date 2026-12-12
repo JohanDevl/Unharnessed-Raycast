@@ -6,6 +6,7 @@
 - Continue in Background in Resume Session does the same for any saved session no process holds
 - Auto-Continue preference: the menu bar continues goals that ended in error or were lost, after the provider's wait, at most twice in a row
 - Quota Wait preference, passed as `--background-wait-ms`, so a goal waits out a provider usage limit instead of ending in error
+- A run whose goal was completed afterwards in the same session, in a terminal for example, shows as complete instead of keeping its error
 
 ## [Root Search Widgets and Editor Choice] - {PR_MERGE_DATE}
 
