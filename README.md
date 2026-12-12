@@ -11,7 +11,7 @@ This extension makes Raycast the launcher and the monitor for that work. It is *
 
 ## Status
 
-Version 1 is implemented and builds, lints and type-checks. It has not yet been run against a real Unharnessed binary, nor on Raycast for Windows.
+The extension is in use on macOS with Unharnessed 0.0.10. It has not yet been run on Raycast for Windows.
 
 ## Commands
 

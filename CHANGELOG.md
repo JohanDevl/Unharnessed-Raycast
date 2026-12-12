@@ -8,7 +8,7 @@
 - Quota Wait preference, passed as `--background-wait-ms`, so a goal waits out a provider usage limit instead of ending in error
 - A run whose goal was completed afterwards in the same session, in a terminal for example, shows as complete instead of keeping its error
 
-## [Root Search Widgets and Editor Choice] - {PR_MERGE_DATE}
+## [Root Search Widgets and Editor Choice] - 2026-12-10
 
 - Root Search widgets: Unharnessed Runs (list), Current Run (rows), Goal Budgets (gauges), Usage Today (stats) and Usage Trends (charts of cost, tokens and sessions)
 - Current Run widget preferences to follow the newest or oldest working run, and only the runs of one project
